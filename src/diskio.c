@@ -34,8 +34,13 @@ void spi_clear_rxfifo(spi_inst_t *s) {
 // reading the value from the SPI_DR and returning that value.
 uint8_t sdcard_write(uint8_t b)
 {
-    spi_write_blocking(sd, &b, 1);
-    return (uint8_t)spi_get_hw(sd)->dr;
+    uint8_t received;
+
+    //sends one byte and receives one byte through SPI
+    spi_write_read_blocking(sd, &b, &received, 1);
+
+    //returns the byte received from the SD card
+    return received;
 }
 
 // uint8_t sdcard_read(void)
@@ -68,10 +73,16 @@ int sdcard_cmd(uint8_t cmd, uint32_t arg, int crc)
     // The card should respond to any command within 8 bytes.
     // We'll wait for 100 to be safe.
     for(; count<100; count++) {
-        value = sdcard_write(0xff);
-        if (value != 0xff) break;
-    }
-    return value;
+    value = sdcard_write(0xff);
+
+    //checks if the most significant bit is 0
+    //only accepts valid R1 responses
+    if ((value & 0x80) == 0)
+        return value;
+}
+
+//returns 0xff if no valid response was received
+return 0xff;
 }
 
 // Send an "R3" command.  (See the SD card interface documentation.)
@@ -143,7 +154,7 @@ DSTATUS disk_initialize (
     int count = 0;
     restart:
     count++;
-    if (count > 1000)
+    if (count > 10)
         return STA_NOINIT;
     init_sdcard_io();
     // Catch the case that this is not implemented yet and return error.
@@ -152,25 +163,52 @@ DSTATUS disk_initialize (
         return RES_NOTRDY;
     disable_sdcard();
     sdcard_init_clock();
-    sdcard_io_high_speed();
+    //sdcard_io_high_speed();
     spi_clear_rxfifo(sd);
     enable_sdcard();
     value = sdcard_cmd(0, 0x00000000, 0x95); // Go to idle state
+    printf("CMD0 response: 0x%02X\n", value);
     if (value != 1)
         goto restart;
     disable_sdcard();
 
     enable_sdcard();
-    value = sdcard_cmd(8, 0x000001aa, 0x87); // Check voltage range
+value = sdcard_cmd(8, 0x000001aa, 0x87);
+printf("CMD8 response: 0x%02X\n", value);
+
+//only reads the additional bytes if CMD8 is supported
+if (value == 0x01)
     value = sdcard_r3();
+
+disable_sdcard();
+
+    int init_attempts = 0;
+
+do {
+    //sends CMD55 before ACMD41
+    enable_sdcard();
+    value = sdcard_cmd(55, 0x00000000, 0x01);
+    printf("CMD55 response: 0x%02X\n", value);
     disable_sdcard();
 
-    do {
-        enable_sdcard();
-        value = sdcard_cmd(55, 0x40000000, 0x01); // Start initialization
-        value = sdcard_cmd(41, 0x40000000, 0x01); // Start initialization
-        disable_sdcard();
-    } while(value != 0);
+    //requests SDHC card initialization
+    enable_sdcard();
+    value = sdcard_cmd(41, 0x00000000, 0x01);
+    printf("ACMD41 response: 0x%02X\n", value);
+    disable_sdcard();
+
+    //prevents an infinite initialization loop
+    init_attempts++;
+
+    if (init_attempts >= 100 && value != 0) {
+        printf("ACMD41 initialization timed out.\n");
+        return STA_NOINIT;
+    }
+
+    //gives the SD card time to initialize
+    sleep_ms(10);
+
+} while (value != 0);
 
     enable_sdcard();
     value = sdcard_cmd(58, 0x00000000, 0x01); // get OCR [expect 0x00]
@@ -231,7 +269,8 @@ DRESULT disk_read (
     enable_sdcard();
     for(int c=0; c<count; c++) {
         BYTE *p = &buffer[512 * c];
-        value = sdcard_cmd(17, sector+c, 0x01);
+        //converts the sector number to a byte address
+        value = sdcard_cmd(17, (sector+c)*512, 0x01);
         if (value != 0) {
             status = RES_ERROR;
             break;

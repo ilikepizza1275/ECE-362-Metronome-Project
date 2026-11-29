@@ -17,13 +17,16 @@ void init_spi_sdcard(void) {
 
     //sets CS as a normal GPIO output
     gpio_init(SD_CS);
-    gpio_set_dir(SD_CS, GPIO_OUT);
 
     //sets CS high so the SD card starts inactive
     gpio_put(SD_CS, 1);
 
-    //starts SPI at 400 kHz for SD card initialization
-    spi_init(SD_SPI, 400000);
+    gpio_set_dir(SD_CS, GPIO_OUT);
+
+    
+
+    //starts SPI at 100 kHz for SD card initialization
+    spi_init(SD_SPI, 100000);
 
     //sets SPI to 8 bit, CPOL 0, CPHA 0
     spi_set_format(SD_SPI, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
@@ -35,21 +38,11 @@ void disable_sdcard(void) {
     //sets CS high to disable the SD card
     gpio_put(SD_CS, 1);
 
-    //sends 0xFF to give the SD card extra clock cycles
+    //sends extra clock cycles with MOSI high
     spi_write_blocking(SD_SPI, &data, 1);
-
-    //temporarily changes MOSI back to GPIO
-    gpio_set_function(SD_MOSI, GPIO_FUNC_SIO);
-    gpio_set_dir(SD_MOSI, GPIO_OUT);
-
-    //holds MOSI high while SD card is inactive
-    gpio_put(SD_MOSI, 1);
 }
 
 void enable_sdcard(void) {
-    //gives SPI control of MOSI again
-    gpio_set_function(SD_MOSI, GPIO_FUNC_SPI);
-
     //sets CS low to enable the SD card
     gpio_put(SD_CS, 0);
 }
@@ -62,6 +55,9 @@ void sdcard_io_high_speed(void) {
 void init_sdcard_io(void) {
     //initializes the SPI pins and settings
     init_spi_sdcard();
+
+    //allows the SD card to stabilize
+    sleep_ms(100);
 
     //starts with the SD card disabled
     disable_sdcard();
