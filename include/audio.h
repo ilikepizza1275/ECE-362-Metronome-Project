@@ -13,4 +13,8 @@ bool audio_load(const char *filename);
 //tests the audio loading function
 void audio_test(void);
 
+const uint8_t *audio_get_buffer(void);
+uint32_t audio_get_length(void);
+uint32_t audio_get_sample_rate(void);
+
 #endif

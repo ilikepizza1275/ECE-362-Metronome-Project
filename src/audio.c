@@ -155,3 +155,15 @@ void audio_test(void) {
 
     printf("Audio loading test complete!\n");
 }
+
+const uint8_t *audio_get_buffer(void) {
+    return audio_buffer;
+}
+
+uint32_t audio_get_length(void) {
+    return audio_length;
+}
+
+uint32_t audio_get_sample_rate(void) {
+    return audio_sample_rate;
+}
