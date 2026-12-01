@@ -1,8 +1,16 @@
 #include "pico/stdlib.h"
 #include "led_strip.h"
+#include "sd_test.h"
+#include "audio.h"
 
 int main() {
     stdio_init_all();
+    //gives monitor time to connect
+    sleep_ms(2000);
+    //tests sd card communication
+    //test_sdcard();
+    //tests loading audio from the SD card
+    audio_test();
 
     // Start the LED strip
     led_strip_init(120);
