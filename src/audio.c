@@ -138,10 +138,9 @@ void audio_test(void) {
     }
 
     printf("SD card mounted successfully!\n");
-    printf("Opening CLICK.WAV...\n");
-
-    //loads the audio file into RAM
-    if (!audio_load("CLICK.WAV")) {
+    printf("Opening HIHAT.WAV...\n");
+    
+    if (!audio_load("HIHAT.WAV")) {
         return;
     }
 
