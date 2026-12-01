@@ -21,6 +21,8 @@ static uint32_t led_buf[NUM_PIXELS];
 static int dma_chan;
 static kitt_block_state_t kitt_state;
 static repeating_timer_t kitt_timer;
+static uint32_t current_bpm = 60;
+static bool strip_running = false;
 
 static inline uint32_t urgb_u32(uint8_t r, uint8_t g, uint8_t b) {
     return ((uint32_t)(r) << 8) |
@@ -85,8 +87,27 @@ bool kitt_block_dma_callback(repeating_timer_t *rt) {
     return true; // Keep the timer running
 }
 
+static void led_strip_clear_pixels() {
+    while (dma_channel_is_busy(dma_chan)) {
+        tight_loop_contents();
+    }
+
+    for (int i = 0; i < kitt_state.num_pixels; i++) {
+        led_buf[i] = kitt_state.off << 8u;
+    }
+
+    dma_channel_set_read_addr(dma_chan, led_buf, true);
+}
+
 void led_strip_set_bpm(uint32_t bpm) {
     if (bpm == 0) {
+        return;
+    }
+
+    current_bpm = bpm;
+
+    // Don't start the timer if the strip is paused
+    if (!strip_running) {
         return;
     }
 
@@ -96,6 +117,25 @@ void led_strip_set_bpm(uint32_t bpm) {
     int64_t step_us = -(60000000LL / (bpm * steps_per_swing));
 
     add_repeating_timer_us(step_us, kitt_block_dma_callback, &kitt_state, &kitt_timer);
+}
+
+void led_strip_pause() {
+    cancel_repeating_timer(&kitt_timer);
+    strip_running = false;
+    trigger_beat_sound = false;
+    led_strip_clear_pixels();
+}
+
+void led_strip_resume() {
+    if (strip_running) {
+        return; // Already running
+    }
+
+    kitt_state.current_pixel = 0;
+    kitt_state.direction = 1;
+    trigger_beat_sound = false;
+    strip_running = true;
+    led_strip_set_bpm(current_bpm); // Restart the timer with the current BPM
 }
 
 void led_strip_init(uint32_t initial_bpm) {
@@ -120,5 +160,7 @@ void led_strip_init(uint32_t initial_bpm) {
         .off = urgb_u32(0, 0, 0)
     };
 
-    led_strip_set_bpm(initial_bpm);
+    current_bpm = (initial_bpm > 0) ? initial_bpm : 60;
+    strip_running = false;
+    led_strip_clear_pixels();
 }
