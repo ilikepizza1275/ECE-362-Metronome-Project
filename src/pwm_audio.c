@@ -89,16 +89,10 @@ static void pwm_audio_handler(void) {
     //   0   -> 0
     //   128 -> 1024, or 50% duty
     //   255 -> 2040
-
-    // Center the unsigned sample around zero.
-    int32_t sample =
-    (int32_t)sample_buffer[sample_index] - 128;
-
     // Map unsigned 8-bit samples into the PWM range.
-// The external resistor divider reduces the amplifier input.
-uint16_t level =
-    (uint16_t)sample_buffer[sample_index] *
-    (AUDIO_PWM_PERIOD / 256);
+    // The external resistor divider reduces the amplifier input.
+    uint16_t level =
+        (uint16_t)sample_buffer[sample_index] * (AUDIO_PWM_PERIOD / 256);
     // Move forward so the next update uses the next sample.
     sample_index++;
 

@@ -6,31 +6,54 @@
 
 int main(void) {
     stdio_init_all();
-
-    // Give the serial monitor time to connect.
     sleep_ms(2000);
 
-    // Mount the SD card and load CLICK.WAV into RAM.
+    // Mount the SD card and load the startup sound.
     audio_test();
 
-    // Configure GP36 for PWM audio playback.
     pwm_audio_init();
 
-    // Initialize the LED strip and beat timing at 120 BPM.
+    // Start beat timing at 120 BPM.
     led_strip_init(120);
 
+    printf("\nChoose a sound by typing a number:\n");
+    printf("1 - Click\n");
+    printf("2 - Cowbell\n");
+    printf("3 - Snare\n");
+    printf("4 - Woodblock\n");
+    printf("5 - Hi-hat\n");
+    printf("6 - Bongo\n");
+
     while (true) {
-        // The beat timer signals when to start the sound.
+        // Check for keyboard input without waiting.
+        // Beat handling continues when no key is available.
+        int key = getchar_timeout_us(0);
+
+        if (key >= '1' && key <= '6') {
+            // Convert keys 1–6 into enum values 0–5.
+            audio_sound_t sound =
+                (audio_sound_t)(key - '1');
+
+            if (!audio_select_sound(sound)) {
+                printf("Could not load that sound.\n");
+            }
+
+            // Discard any beat that occurred during loading.
+            // Playback resumes on the next beat.
+            trigger_beat_sound = false;
+        }
+
+        // Play the selected RAM buffer on each beat.
         if (trigger_beat_sound) {
             trigger_beat_sound = false;
 
-            // Restart the loaded sound on each beat.
             if (!pwm_audio_play()) {
                 printf("Playback failed: check audio loading.\n");
             }
         }
 
-        // UI calls this whenever the user enters a new BPM:
+        // Future display code can call:
+        // audio_select_sound(AUDIO_SOUND_COWBELL);
         // led_strip_set_bpm(new_bpm);
 
         tight_loop_contents();
