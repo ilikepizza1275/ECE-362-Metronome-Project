@@ -13,7 +13,8 @@ int main() {
     audio_test();
 
     // Start the LED strip
-    led_strip_init(120);
+    led_strip_init(60);
+    led_strip_resume();
 
     while (true) {
         if (trigger_beat_sound) {
