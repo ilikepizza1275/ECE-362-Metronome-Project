@@ -1,12 +1,12 @@
+#include <stdio.h>
 #include "pico/stdlib.h"
 #include "led_strip.h"
-#include "sd_test.h"
 #include "audio.h"
 #include "lcd.h"
 #include "buttons.h"
 #include "ui.h"
 
-int main() {
+int main(void) {
     stdio_init_all();
 
     ui_state_t ui = {
@@ -23,9 +23,8 @@ int main() {
     // Mount SD card and initialize audio
     //gives monitor time to connect
     sleep_ms(2000);
-    //tests sd card communication
-    //test_sdcard();
-    //tests loading audio from the SD card
+
+    // Mount the SD card and load the startup sound.
     audio_test();
     pwm_audio_init();
     audio_select_sound(ui.sound);
@@ -33,6 +32,14 @@ int main() {
     // Initialize LED strip
     led_strip_init(ui.bpm);
     buttons_init();
+
+    printf("\nChoose a sound by typing a number:\n");
+    printf("1 - Click\n");
+    printf("2 - Cowbell\n");
+    printf("3 - Snare\n");
+    printf("4 - Woodblock\n");
+    printf("5 - Hi-hat\n");
+    printf("6 - Bongo\n");
 
     while (true) {
         // Play beat immediately when LED hits either end
