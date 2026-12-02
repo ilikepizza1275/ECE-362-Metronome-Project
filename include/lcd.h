@@ -13,9 +13,9 @@
 #define LCD_SPI_BAUD (20 * 1000 * 1000) // 20 MHz
 #define LCD_PIN_SCK 30
 #define LCD_PIN_MOSI 31
-#define LCD_PIN_CS 13
-#define LCD_PIN_RESET 14
-#define LCD_PIN_DC 15
+#define LCD_PIN_CS 34
+#define LCD_PIN_RESET 33
+#define LCD_PIN_DC 32
 
 // shorthand notation for 8-bit and 16-bit unsigned integers
 typedef uint8_t u8;
