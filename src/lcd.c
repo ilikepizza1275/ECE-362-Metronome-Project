@@ -5,55 +5,39 @@
 #include <string.h>
 #include <math.h>   
 
-/****************************************** */
-#define PIN_SDI    31
-#define PIN_CS     13
-#define PIN_SCK    30
-#define PIN_DC     15
-#define PIN_nRESET 14
+spi_inst_t *spi = LCD_SPI_PORT;
 
-// Uncomment the following #define when 
-// you are ready to run Step 3.
+#define CS_HIGH gpio_put(LCD_PIN_CS, 1)
+#define CS_LOW gpio_put(LCD_PIN_CS, 0)
+#define RESET_HIGH gpio_put(LCD_PIN_RESET, 1)
+#define RESET_LOW gpio_put(LCD_PIN_RESET, 0)
+#define DC_HIGH gpio_put(LCD_PIN_DC, 1)
+#define DC_LOW gpio_put(LCD_PIN_DC, 0)
 
-// WARNING: The process will take a VERY 
-// long time as it compiles and uploads 
-// all the image frames into the uploaded 
-// binary!  Expect to wait 5 minutes.
-//#define ANIMATION
+void LCD_InitSPI() {
+    gpio_init(LCD_PIN_CS);
+    gpio_init(LCD_PIN_DC);
+    gpio_init(LCD_PIN_RESET);
 
-/****************************************** */
-#ifdef ANIMATION
-#include "images.h"
-#endif
-/****************************************** */
+    gpio_set_dir(LCD_PIN_CS, GPIO_OUT);
+    gpio_set_dir(LCD_PIN_DC, GPIO_OUT);
+    gpio_set_dir(LCD_PIN_RESET, GPIO_OUT);
 
-void init_spi_lcd() {
-    gpio_set_function(PIN_CS, GPIO_FUNC_SIO);
-    gpio_set_function(PIN_DC, GPIO_FUNC_SIO);
-    gpio_set_function(PIN_nRESET, GPIO_FUNC_SIO);
+    CS_HIGH;
+    DC_LOW;
+    RESET_HIGH;
 
-    gpio_set_dir(PIN_CS, GPIO_OUT);
-    gpio_set_dir(PIN_DC, GPIO_OUT);
-    gpio_set_dir(PIN_nRESET, GPIO_OUT);
+    gpio_set_function(LCD_PIN_SCK, GPIO_FUNC_SPI);
+    gpio_set_function(LCD_PIN_MOSI, GPIO_FUNC_SPI);
 
-    gpio_put(PIN_CS, 1); // CS high
-    gpio_put(PIN_DC, 0); // DC low
-    gpio_put(PIN_nRESET, 1); // nRESET high
-
-    // initialize SPI1 with 48 MHz clock
-    gpio_set_function(PIN_SCK, GPIO_FUNC_SPI);
-    gpio_set_function(PIN_SDI, GPIO_FUNC_SPI);
-    spi_init(spi1, 12 * 1000 * 1000);
-    spi_set_format(spi1, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
+    spi_init(SPI, LCD_SPI_BAUD);
+    spi_set_format(SPI, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
 }
-
-Picture* load_image(const char* image_data);
-void free_image(Picture* pic);
 
 int main() {
     stdio_init_all();
 
-    init_spi_lcd();
+    LCD_InitSPI();
 
     LCD_Setup();
 
