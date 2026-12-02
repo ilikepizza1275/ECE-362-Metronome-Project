@@ -2,6 +2,7 @@
 #include <string.h>
 #include "ff.h"
 #include "audio.h"
+#include "pwm_audio.h"
 
 //stores the audio samples in RAM
 static uint8_t audio_buffer[AUDIO_MAX_SAMPLES];
@@ -138,10 +139,9 @@ void audio_test(void) {
     }
 
     printf("SD card mounted successfully!\n");
-    printf("Opening CLICK.WAV...\n");
-
-    //loads the audio file into RAM
-    if (!audio_load("CLICK.WAV")) {
+    printf("Opening HIHAT.WAV...\n");
+    
+    if (!audio_load("HIHAT.WAV")) {
         return;
     }
 
@@ -154,4 +154,49 @@ void audio_test(void) {
     }
 
     printf("Audio loading test complete!\n");
+}
+
+const uint8_t *audio_get_buffer(void) {
+    return audio_buffer;
+}
+
+uint32_t audio_get_length(void) {
+    return audio_length;
+}
+
+uint32_t audio_get_sample_rate(void) {
+    return audio_sample_rate;
+}
+
+bool audio_select_sound(audio_sound_t sound) {
+    // Each sound choice maps to a file on the SD card.
+    static const char *const filenames[AUDIO_SOUND_COUNT] = {
+        "CLICK.WAV",
+        "COWBELL.WAV",
+        "SNARE.WAV",
+        "WOOD.WAV",
+        "HIHAT.WAV",
+        "BONGO.WAV"
+    };
+
+    // Reject invalid choices before indexing the array.
+    if ((unsigned int)sound >= AUDIO_SOUND_COUNT) {
+        printf("Invalid sound selection.\n");
+        return false;
+    }
+
+    // Stop the interrupt from reading the buffer while
+    // audio_load() replaces its samples.
+    pwm_audio_stop();
+
+    printf("Loading %s...\n", filenames[sound]);
+
+    if (!audio_load(filenames[sound])) {
+        printf("Sound selection failed.\n");
+        return false;
+    }
+
+    // The existing beat trigger will play the new buffer.
+    printf("Selected %s\n", filenames[sound]);
+    return true;
 }
