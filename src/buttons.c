@@ -9,7 +9,7 @@ typedef struct {
     bool last_raw;
     bool stable_pressed;
     uint32_t last_change_ms;
-    uint32_t last_repeat_ms;
+    uint32_t next_repeat_ms;
 } button_t;
 
 static button_t buttons[] = {

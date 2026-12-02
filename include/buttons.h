@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 // Button GPIOs
-#define BTN_PIN_UP 26
-#define BTN_PIN_DOWN 21
+#define BTN_PIN_UP 11
+#define BTN_PIN_DOWN 6
 #define BTN_PIN_MODE 40
 #define BTN_PIN_PLAY 44
 
