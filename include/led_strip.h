@@ -17,4 +17,7 @@ void led_strip_init(uint32_t initial_bpm);
 // Call this to change the BPM (ONLY USE AFTER CALLING led_strip_init)
 void led_strip_set_bpm(uint32_t bpm);
 
+void led_strip_pause();
+void led_strip_resume();
+
 #endif

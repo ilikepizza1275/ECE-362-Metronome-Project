@@ -13,8 +13,9 @@ int main(void) {
 
     pwm_audio_init();
 
-    // Start beat timing at 120 BPM.
-    led_strip_init(120);
+    // Start the LED strip
+    led_strip_init(60);
+    led_strip_resume();
 
     printf("\nChoose a sound by typing a number:\n");
     printf("1 - Click\n");
