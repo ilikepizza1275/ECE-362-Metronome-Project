@@ -2,7 +2,7 @@
 #include <string.h>
 #include "ff.h"
 #include "audio.h"
-#include "pwm_audio.h"
+#include "audio.h"
 
 //stores the audio samples in RAM
 static uint8_t audio_buffer[AUDIO_MAX_SAMPLES];
