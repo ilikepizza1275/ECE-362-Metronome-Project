@@ -5,7 +5,7 @@
 #include <stdbool.h>
 
 #define NUM_PIXELS 96 // Number of LEDs on the strip
-#define WS2812_PIN 20 // Data pin for the WS2812 strip
+#define WS2812_PIN 4 // Data pin for the WS2812 strip
 
 // Flag goes true every time the LED block hits either end of the strip.
 // The audio loop should check this and reset it to false.
