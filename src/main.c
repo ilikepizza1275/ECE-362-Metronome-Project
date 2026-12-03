@@ -2,6 +2,7 @@
 #include "pico/stdlib.h"
 #include "led_strip.h"
 #include "audio.h"
+#include "pwm_audio.h"
 #include "lcd.h"
 #include "buttons.h"
 #include "ui.h"
