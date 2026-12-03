@@ -80,6 +80,7 @@ int main(void) {
                 }
                 if (next_bpm != (int)ui.bpm) {
                     ui.bpm = (uint16_t)next_bpm;
+                    led_strip_set_bpm(ui.bpm);
                 }
             } else {
                 int next_sound = ((int)ui.sound + delta + AUDIO_SOUND_COUNT) % AUDIO_SOUND_COUNT;
